@@ -1,66 +1,46 @@
-# Task 5: Text Classification on Consumer Complaint Dataset
+# Consumer complaint classification
 
-**Author:** Shaik Magbul Basha  
-**Date:** 2025-09-28  
+Sorts consumer complaints into four product categories, using 1.3 million complaint texts from the public [Consumer Complaint Database](https://catalog.data.gov/dataset/consumer-complaint-database).
 
-This project performs text classification on the [Consumer Complaint Database](https://catalog.data.gov/dataset/consumer-complaint-database) into the following categories:
+## Results
 
-- 0: Credit reporting, repair, or other  
-- 1: Debt collection  
-- 2: Consumer Loan  
-- 3: Mortgage  
+Stratified 80/20 split, 262,465 test complaints.
 
-The following steps have been implemented:
+| Model | Accuracy | Macro F1 |
+|---|---|---|
+| Always predict the largest class | 0.62 | – |
+| Naive Bayes | 0.87 | 0.73 |
+| Linear SVM | 0.91 | 0.78 |
+| **Logistic Regression** | **0.91** | **0.80** |
 
----
+**Accuracy hides a weak class.** Consumer Loan is under 1% of the data, and Logistic Regression finds only 37% of those complaints:
 
-## Step 1: Explanatory Data Analysis (EDA)
-- Overview of dataset
-- Complaint category distribution
-- Complaint length distribution
+| Class | Complaints in data | F1 (Logistic Regression) |
+|---|---|---|
+| Credit reporting | 807,277 | 0.93 |
+| Debt collection | 361,923 | 0.85 |
+| Mortgage | 133,663 | 0.93 |
+| Consumer Loan | 9,461 | 0.47 |
 
-![Complaint Categories and Length Distribution](complaint_categories_and_complaint_length_distribution.png)  
+![Confusion matrix for Logistic Regression](Model_Evaluation_Confusion_Matrix-LogisticRegression.png)
 
----
+## Method
 
-## Step 2: Text Pre-processing
-- Text cleaning: lowercase, remove numbers, punctuation, extra spaces
-- Display of cleaned text
+1. Keep complaints that have a text and belong to one of the four categories.
+2. Lowercase the text and remove digits, punctuation and extra spaces.
+3. Build TF-IDF features (5,000 terms, English stop words removed), fitted on the training set only.
+4. Train and compare the three models.
 
-![Text Pre-processing](preprocessing.png)  
+## Run it
 
----
+```bash
+git clone https://github.com/MagbulBasha2/consumer-complaint-classification.git
+cd consumer-complaint-classification
+pip install pandas numpy scikit-learn matplotlib seaborn notebook
+```
 
-## Step 3: Model Selection
-- Multi-class classification models selected
-- Model hyperparameters and setup
+Download the full CSV from the link above, save it as `complaints/complaints.csv`, and run `complaint_classification.ipynb`. The database is updated often, so your counts will differ from the September 2025 copy used here.
 
-![Model Selection](modelselection.png)  
+## Next steps
 
----
-
-## Step 4: Model Performance Comparison
-- Comparison of models using metrics like accuracy, F1-score
-- Visualization of model performance
-
-![Model Accuracy Comparison](model_Accuracy_Comparision.png)  
-
----
-
-## Step 5: Model Evaluation
-- Confusion matrix of best model
-- Classification report with precision, recall, F1-score
-
-![Model Evaluation Confusion Matrix](Model_Evaluation_Confusion_Matrix-LogisticRegression.png)  
-
----
-
-## Step 6: Prediction
-- Sample predictions on test data
-- Final predictions output
-
-![Predicted Categories](Predicted_Category.png)  
-
----
-
-
+Use class weights or resampling for Consumer Loan, and check for near-duplicate complaints across the train and test sets.
